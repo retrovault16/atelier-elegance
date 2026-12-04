@@ -16,7 +16,7 @@ button:disabled{opacity:.5;cursor:wait}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.stats div{background:#fffaf2;border:1px solid #eadfc9;border-radius:10px;padding:8px 14px}.stats b{color:#b8893b;font-size:20px;display:block}
 .w{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fffaf2;font-size:14px}
 th{background:#1c1917;color:#f6f0e6}td,th{padding:8px;border-bottom:1px solid #eadfc9;text-align:start;vertical-align:top}td.i{min-width:180px}
-select.s-wt{background:#ffeb9c}select.s-ct{background:#ffd8a8}select.s-cf{background:#c6efce}select.s-sh{background:#bdd7ee}select.s-na{background:#e2e2e2}select.s-fo{background:#ffc7ce}select.s-oc{background:#dbeafe}select.s-do{background:#e4c8f0}
+select.s-wt{background:#ffeb9c}select.s-ct{background:#ffd8a8}select.s-cf{background:#c6efce}select.s-sh{background:#bdd7ee}select.s-na{background:#e2e2e2}select.s-fo{background:#ffc7ce}select.s-oc{background:#dbeafe}select.s-do{background:#e4c8f0}select.s-rt{background:#f5d0b5}
 /* produits */
 #plist{display:grid;gap:10px}
 .pc{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fffaf2;border:1px solid #eadfc9;border-radius:12px;padding:10px}
@@ -80,8 +80,8 @@ const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const fmt=n=>(Number(n)||0).toLocaleString("fr-FR")+" DA";
 
 /* ================= COMMANDES ================= */
-const STATUS={"Waiting":["En attente","wt"],"Contacted":["Numéro contacté","ct"],"Confirmed":["Confirmé","cf"],"Shipping":["En livraison","sh"],"No answer":["Client ne répond pas","na"],"False order":["Fausse commande","fo"],"On check":["Vérification","oc"],"Double order":["Commande double","do"]};
-const ACTIVE=["Waiting","Contacted","Confirmed","Shipping","No answer","False order"];
+const STATUS={"Waiting":["En attente","wt"],"Contacted":["Numéro contacté","ct"],"Confirmed":["Confirmé","cf"],"Shipping":["En livraison","sh"],"Returned":["Retour","rt"],"No answer":["Client ne répond pas","na"],"False order":["Fausse commande","fo"],"On check":["Vérification","oc"],"Double order":["Commande double","do"]};
+const ACTIVE=["Waiting","Contacted","Confirmed","Shipping","Returned","No answer","False order"];
 const lab=s=>(STATUS[s]||[s])[0],cls=s=>"s-"+((STATUS[s]||[0,"x"])[1]);
 let ORD=[];
 async function load(){
@@ -95,7 +95,7 @@ async function load(){
 }
 function drawS(){
   const n=s=>ORD.filter(o=>o.status===s).length;
-  $("#stats").innerHTML=`<div><b>${ORD.length}</b>commandes</div><div><b>${n("Waiting")}</b>en attente</div><div><b>${n("Shipping")}</b>en livraison</div><div><b>${fmt(ORD.filter(o=>o.status==="Confirmed").reduce((s,o)=>s+(o.total||0),0))}</b>confirmé</div>`;
+  $("#stats").innerHTML=`<div><b>${ORD.length}</b>commandes</div><div><b>${n("Waiting")}</b>en attente</div><div><b>${n("Shipping")}</b>en livraison</div><div><b>${n("Returned")}</b>retour</div><div><b>${fmt(ORD.filter(o=>o.status==="Confirmed").reduce((s,o)=>s+(o.total||0),0))}</b>confirmé</div>`;
 }
 function drawO(){
   const f=$("#flt").value,q=$("#q").value.trim().toLowerCase();
