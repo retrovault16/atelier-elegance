@@ -87,7 +87,7 @@ footer{text-align:center;padding:30px 5vw;color:var(--mut);font-size:13px;border
 <aside class="dr" id="dr">
  <div class="row"><h2 class="serif" data-i="cart" style="font-size:30px"></h2><button class="pill" id="x">✕</button></div>
  <div id="form-wrap">
-  <div id="items"></div>
+  <div id="clr"></div><div id="items"></div>
   <form id="f">
    <label data-i="name"></label><input name="name" required>
    <label data-i="phone"></label><input name="phone" type="tel" required pattern="[0-9+ ]{9,15}">
@@ -148,6 +148,8 @@ function render(){
   const k=$("#dlv").selectedIndex<0?0:$("#dlv").selectedIndex,w=WIL[$("#wil").selectedIndex];
   $("#dlv").innerHTML=[t.home,t.desk].map((n,i)=>`<option>${n} — ${w[i+1]?fmt(w[i+1]):t.na}</option>`).join("");$("#dlv").selectedIndex=k;
   const IT=items();
+  {const dp0=DIRECT&&!DONE?PRODUCTS.find(x=>x.id===DIRECT.pid):null;
+   $("#clr").innerHTML=dp0&&dp0.colors.length?`<label>${t.color}</label><div class="sw">`+dp0.colors.map((c,i)=>`<button type="button" data-k="${i}" class="${c.name===DIRECT.color?"on":""}"><i style="background:${esc(c.hex)}"></i>${esc(c.name)}</button>`).join("")+"</div>":""}
   $("#items").innerHTML=IT.length&&!DONE?IT.map((c,i)=>`<div class="it"><span>${esc(c[L]||c.fr)}${c.color?" · "+esc(c.color):""}</span><b>${fmt(c.price*c.qty)}</b><span class="q"><button data-m="${i}">−</button> ${c.qty} <button data-p="${i}">+</button></span><span></span></div>`).join(""):(DONE?"":`<p style="margin:24px 0;color:var(--mut)">${t.empty}</p>`);
   $("#f").style.display=IT.length&&!DONE?"block":"none";if(IT.length&&!DONE){$("#form-wrap").style.display="";$("#ok").style.display="none"}
   $("#st").textContent=fmt(sub());$("#sh").textContent=dp()?fmt(dp()):"—";$("#tt").textContent=fmt(sub()+dp());
@@ -158,10 +160,11 @@ $("#x").onclick=$("#ov").onclick=()=>{open(false);if(DIRECT||DONE){DIRECT=null;D
 $("#lang").onclick=()=>{L=L==="fr"?"ar":"fr";render()};
 $("#cats").onclick=e=>{const b=e.target.closest("[data-c]");if(b){cat=b.dataset.c;render()}};
 $("#grid").onclick=e=>{const o=e.target.closest("[data-o]");if(o){openM(o.dataset.o,o.dataset.k!==undefined?+o.dataset.k:-1);return}
-  const bb=e.target.closest("[data-b]");if(bb){const p=PRODUCTS.find(x=>x.id===bb.dataset.b);if(!p)return;if(p.colors.length){openM(p.id,-1);return}buyNow(p,-1);return}
+  const bb=e.target.closest("[data-b]");if(bb){const p=PRODUCTS.find(x=>x.id===bb.dataset.b);if(!p)return;buyNow(p,-1);return}
   const b=e.target.closest("[data-a]");if(!b)return;const p=PRODUCTS.find(x=>x.id===b.dataset.a);if(!p)return;
   if(p.colors.length){openM(p.id,-1);return}
   addC(p,-1);b.textContent="✓";setTimeout(()=>b.textContent=T[L].add,900)};
+$("#clr").onclick=e=>{const b=e.target.closest("[data-k]");if(!b||!DIRECT)return;const p=PRODUCTS.find(x=>x.id===DIRECT.pid),c=p&&p.colors[+b.dataset.k];if(!c)return;DIRECT.color=c.name;DIRECT.key=p.id+"|"+c.name;render()};
 $("#items").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   const arr=items();
   if(b.dataset.p!==undefined)arr[+b.dataset.p].qty++;else if(b.dataset.m!==undefined&&--arr[+b.dataset.m].qty<1){if(DIRECT){DIRECT=null;open(false)}else arr.splice(+b.dataset.m,1)}render()};
@@ -190,7 +193,7 @@ async function loadProducts(){
   LOADING=false;
   cart.forEach(c=>{const p=PRODUCTS.find(x=>x.id===c.id);if(p)c.price=p.price});
   render()}
-function buyNow(p,ci){const c=ci>=0?p.colors[ci]:null;DIRECT={key:p.id+(c?"|"+c.name:""),id:p.id,fr:p.fr,ar:p.ar,price:p.price,qty:1,color:c?c.name:""};DONE=false;render();open(true)}
+function buyNow(p,ci){if(ci<0&&p.colors.length)ci=0;const c=ci>=0?p.colors[ci]:null;DIRECT={pid:p.id,key:p.id+(c?"|"+c.name:""),id:p.id,fr:p.fr,ar:p.ar,price:p.price,qty:1,color:c?c.name:""};DONE=false;render();open(true)}
 function addC(p,ci){const c=ci>=0?p.colors[ci]:null,key=p.id+(c?"|"+c.name:""),x=cart.find(z=>(z.key||z.id)===key);
   x?x.qty++:cart.push({key,id:p.id,fr:p.fr,ar:p.ar,price:p.price,qty:1,color:c?c.name:""});render()}
 let M=null;
