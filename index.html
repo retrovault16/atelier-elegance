@@ -3,6 +3,22 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ATELIER &amp; ELEGANCE</title>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '2343577683097753');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=2343577683097753&ev=PageView&noscript=1"/></noscript>
+<!-- End Meta Pixel Code -->
 <link rel="preconnect" href="https://zztswqpskbmyjqjndnrw.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Jost:wght@400;500&family=Cairo:wght@500;800&display=swap" media="print" onload="this.media='all'">
@@ -132,6 +148,7 @@ const T={
 fr:{h1:"L’art de",h2:"briller.",sub:"Montres, bagues, boucles d’oreilles et chapeaux choisis avec soin pour sublimer chaque instant.",shop:"DÉCOUVRIR",col:"La Collection",colsub:"Paiement à la livraison · Livraison dans les 69 wilayas",all:"Tout",watches:"Montres",rings:"Bagues",earrings:"Boucles d’oreilles",hats:"Chapeaux",add:"Ajouter",buy:"Acheter",cart:"Votre commande",empty:"Votre panier est vide.",name:"Nom complet",phone:"Téléphone",wilaya:"Wilaya",address:"Adresse",delivery:"Livraison",home:"À domicile",desk:"Point relais",subtotal:"Sous-total",ship:"Livraison",total:"Total à payer",confirm:"CONFIRMER LA COMMANDE",ok:"Merci ! Nous vous appellerons bientôt pour confirmer votre commande 💛",na:"Indisponible",foot:"© ATELIER & ELEGANCE · Paiement à la livraison · Livraison dans les 69 wilayas",mq:"PAIEMENT À LA LIVRAISON ✦ LIVRAISON 69 WILAYAS ✦ NOUVELLE COLLECTION ✦ ",err:"Une erreur est survenue, réessayez.",cur:"DA",color:"Couleur"},
 ar:{h1:"فنّ",h2:"التألّق.",sub:"ساعات، خواتم، أقراط وقبعات مختارة بعناية لتزيّني كل لحظة.",shop:"اكتشفي",col:"المجموعة",colsub:"الدفع عند الاستلام · التوصيل لـ 69 ولاية",all:"الكل",watches:"ساعات",rings:"خواتم",earrings:"أقراط",hats:"قبعات",add:"أضيفي",buy:"اشتري الآن",cart:"طلبك",empty:"سلّتك فارغة.",name:"الاسم الكامل",phone:"رقم الهاتف",wilaya:"الولاية",address:"العنوان",delivery:"التوصيل",home:"للمنزل",desk:"نقطة استلام",subtotal:"المجموع الفرعي",ship:"التوصيل",total:"المجموع الكلي",confirm:"تأكيد الطلب",ok:"شكراً لك! سنتصل بك قريباً لتأكيد طلبك 💛",na:"غير متوفر",foot:"© ATELIER & ELEGANCE · الدفع عند الاستلام · التوصيل لـ 69 ولاية",mq:"الدفع عند الاستلام ✦ التوصيل لـ 69 ولاية ✦ مجموعة جديدة ✦ ",err:"حدث خطأ، حاول مرة أخرى",cur:"دج",color:"اللون"}};
 const $=s=>document.querySelector(s),fmt=n=>n.toLocaleString("fr-FR").replace(/\u202f/g," ")+" "+T[L].cur;
+const track=(ev,p,o)=>{try{if(window.fbq)fbq("track",ev,p,o)}catch(e){}};
 let L="fr",cat="all",cart=[],LOADING=true,DIRECT=null,DONE=false;
 const items=()=>DIRECT?[DIRECT]:[];
 try{L=localStorage.getItem("ael")||"fr";cart=JSON.parse(localStorage.getItem("aec")||"[]")}catch(e){}
@@ -178,6 +195,7 @@ $("#f").onsubmit=async e=>{e.preventDefault();if(!items().length)return;if(!dp()
     ...(CONFIG.supabaseKey.startsWith("eyJ")?{Authorization:"Bearer "+CONFIG.supabaseKey}:{}),"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(d)});
     if(!r.ok)throw new Error(await r.text())}catch(err){clearTimeout(tm);btn.disabled=false;console.error(err);showE(T[L].err,err);return}clearTimeout(tm);btn.disabled=false;
   if(CONFIG.whatsapp){window.open("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(`Commande ATELIER & ELEGANCE\n${d.name} ${d.phone}\n${d.wilaya} - ${d.address}\n`+d.items.map(i=>i.name+" x"+i.qty).join("\n")+"\nTotal: "+d.total),"_blank")}
+  track("Purchase",{value:d.total,currency:"DZD",content_type:"product",content_ids:items().map(c=>c.id),contents:items().map(c=>({id:c.id,quantity:c.qty})),num_items:items().reduce((n,c)=>n+c.qty,0)});
   if(DIRECT)DIRECT=null;else cart=[];DONE=true;save();$("#form-wrap").style.display="none";$("#ok").style.display="block";$("#ok").textContent=T[L].ok;render()};
 const showE=(m,err)=>{const e=$("#er");let d="";if(err)d=err.name==="AbortError"?"Délai dépassé / timeout":String(err.message||err).slice(0,220);e.innerHTML=esc(m)+(d?`<br><small style="opacity:.75;word-break:break-word">${esc(d)}</small>`:"");e.style.display="block";e.scrollIntoView({block:"center",behavior:"smooth"})},hideE=()=>{$("#er").style.display="none"};
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -193,9 +211,9 @@ async function loadProducts(){
   LOADING=false;
   cart.forEach(c=>{const p=PRODUCTS.find(x=>x.id===c.id);if(p)c.price=p.price});
   render()}
-function buyNow(p,ci){if(ci<0&&p.colors.length)ci=0;const c=ci>=0?p.colors[ci]:null;DIRECT={pid:p.id,key:p.id+(c?"|"+c.name:""),id:p.id,fr:p.fr,ar:p.ar,price:p.price,qty:1,color:c?c.name:""};DONE=false;render();open(true)}
+function buyNow(p,ci){if(ci<0&&p.colors.length)ci=0;const c=ci>=0?p.colors[ci]:null;DIRECT={pid:p.id,key:p.id+(c?"|"+c.name:""),id:p.id,fr:p.fr,ar:p.ar,price:p.price,qty:1,color:c?c.name:""};DONE=false;render();open(true);{const tp={content_ids:[p.id],content_name:p.fr,content_type:"product",contents:[{id:p.id,quantity:1}],num_items:1,value:p.price,currency:"DZD"};track("AddToCart",tp);track("InitiateCheckout",tp)}}
 function addC(p,ci){const c=ci>=0?p.colors[ci]:null,key=p.id+(c?"|"+c.name:""),x=cart.find(z=>(z.key||z.id)===key);
-  x?x.qty++:cart.push({key,id:p.id,fr:p.fr,ar:p.ar,price:p.price,qty:1,color:c?c.name:""});render()}
+  x?x.qty++:cart.push({key,id:p.id,fr:p.fr,ar:p.ar,price:p.price,qty:1,color:c?c.name:""});track("AddToCart",{content_ids:[p.id],content_name:p.fr,content_type:"product",value:p.price,currency:"DZD"});render()}
 let M=null;
 const gal=()=>{const c=M.p.colors[M.ci];return c&&c.images.length?c.images:M.p.img};
 function drawM(){const {p,ci,ii}=M,t=T[L],g=gal(),o=p.old>p.price;
@@ -206,7 +224,7 @@ function drawM(){const {p,ci,ii}=M,t=T[L],g=gal(),o=p.old>p.price;
   $("#mcl").textContent=p.colors.length?t.color:"";
   $("#msw").innerHTML=p.colors.map((c,i)=>`<button data-k="${i}" class="${i===ci?"on":""}"><i style="background:${esc(c.hex)}"></i>${esc(c.name)}</button>`).join("");
   $("#mbuy").textContent=t.buy}
-function openM(id,ci){const p=PRODUCTS.find(x=>x.id===id);if(!p)return;M={p,ci:ci<0&&p.colors.length?0:ci,ii:0};drawM();$("#md").classList.add("o")}
+function openM(id,ci){const p=PRODUCTS.find(x=>x.id===id);if(!p)return;M={p,ci:ci<0&&p.colors.length?0:ci,ii:0};drawM();$("#md").classList.add("o");track("ViewContent",{content_ids:[p.id],content_name:p.fr,content_type:"product",value:p.price,currency:"DZD"})}
 const closeM=()=>$("#md").classList.remove("o");
 $("#mt").onclick=e=>{const i=e.target.dataset.t;if(i!==undefined){M.ii=+i;drawM()}};
 $("#msw").onclick=e=>{const b=e.target.closest("[data-k]");if(b){M.ci=+b.dataset.k;M.ii=0;drawM()}};
